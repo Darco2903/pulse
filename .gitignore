@@ -1,0 +1,11 @@
+# dev
+node_modules/
+.vscode/
+*_.*
+*_
+
+# build
+dist/
+
+# tarballs
+darco2903-pulse-*.tgz
