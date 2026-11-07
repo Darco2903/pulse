@@ -1,6 +1,6 @@
 {
     "name": "@darco2903/pulse",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "Darco2903",
     "description": "/health endpoint and Docker healthcheck for Node.js web servers",
     "keywords": [
