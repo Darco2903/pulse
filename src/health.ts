@@ -82,8 +82,9 @@ export function createHealth(options: HealthOptions): { getHealth: () => Promise
         return {
             status,
             version: options.version,
-            commit,
-            buildTime,
+            // Left out when unknown, rather than null
+            ...(commit && { commit }),
+            ...(buildTime && { buildTime }),
             uptime: Math.floor(process.uptime()),
             ...(checks.length > 0 && {
                 checks: Object.fromEntries(checks.map(([name], i) => [name, results[i].ok ? "ok" : "fail"])),

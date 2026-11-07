@@ -1,6 +1,13 @@
 import http from "http";
 import type { AddressInfo } from "net";
+import { execFileSync } from "child_process";
 import { health, createHealth, binary, type HealthOptions } from "../../src/index.js";
+
+// Spied, to run outside of a git repository. execFile stays real for binary()
+vi.mock("child_process", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("child_process")>();
+    return { ...actual, execFileSync: vi.fn(actual.execFileSync) };
+});
 
 const logger = { info: vi.fn(), warn: vi.fn() };
 const base = { version: "1.2.3", commit: "abc1234", buildTime: "2026-11-05T00:00:00Z", logger };
@@ -97,6 +104,25 @@ describe("createHealth", () => {
         const report = await createHealth({ version: "1.0.0", logger }).getHealth();
         expect(report.commit).toBe("def5678");
         expect(report.buildTime).toBe("2026-01-01T00:00:00Z");
+        vi.unstubAllEnvs();
+    });
+
+    it("leaves out the commit and build time when they are unknown", async () => {
+        // Empty like an unset Docker build arg
+        vi.stubEnv("GIT_COMMIT", "");
+        vi.stubEnv("BUILD_TIME", "");
+        vi.mocked(execFileSync).mockImplementationOnce(() => {
+            throw new Error("not a git repository");
+        });
+        const report = await createHealth({ version: "1.0.0", logger }).getHealth();
+        expect(report).toEqual({ status: "ok", version: "1.0.0", uptime: expect.any(Number) });
+        vi.unstubAllEnvs();
+    });
+
+    it("falls back to git for the commit", async () => {
+        vi.stubEnv("GIT_COMMIT", "");
+        const report = await createHealth({ version: "1.0.0", logger }).getHealth();
+        expect(report.commit).toMatch(/^[0-9a-f]{7,}$/);
         vi.unstubAllEnvs();
     });
 });

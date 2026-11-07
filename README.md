@@ -54,6 +54,8 @@ The endpoint is public, so it only says whether each check passed. Why a check f
 | `version`   | required                                         |
 | `commit`    | `$GIT_COMMIT`, then `git rev-parse --short HEAD` |
 | `buildTime` | `$BUILD_TIME`                                    |
+
+`commit` and `buildTime` are left out of the report when they are unknown, so a Docker image built without the build args below only has the version and uptime.
 | `path`      | `/health`                                        |
 | `checks`    | none                                             |
 | `timeout`   | `2000` ms per check                              |

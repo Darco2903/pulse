@@ -36,8 +36,10 @@ export type HealthStatus = "ok" | "degraded" | "down";
 export interface HealthReport {
     status: HealthStatus;
     version: string;
-    commit: string | null;
-    buildTime: string | null;
+    /** Left out when unknown (no option, no $GIT_COMMIT and not in a git repository) */
+    commit?: string;
+    /** Left out when unknown (no option and no $BUILD_TIME) */
+    buildTime?: string;
     /** In seconds */
     uptime: number;
     checks?: Record<string, "ok" | "fail">;
